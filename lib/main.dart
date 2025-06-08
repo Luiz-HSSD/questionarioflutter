@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:questionarioflutter/questao.dart';
 import 'package:questionarioflutter/resposta.dart';
+import 'package:questionarioflutter/resultado.dart';
 
 void main() => runApp(perguntaApp());
 
@@ -56,12 +57,7 @@ class _perguntaAppState extends State<perguntaApp> {
                   ],
                 ),
               )
-            : const Center(
-                child: Text(
-                  "Obrigado pelas respostas",
-                  style: TextStyle(fontSize: 28),
-                ),
-              ),
+            : const Resultado("Obrigado pelas respostas"),
       ),
     );
   }
