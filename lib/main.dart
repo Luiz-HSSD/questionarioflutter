@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:questionarioflutter/questao.dart';
-import 'package:questionarioflutter/resposta.dart';
+import 'package:questionarioflutter/questionario.dart';
 import 'package:questionarioflutter/resultado.dart';
 
 void main() => runApp(perguntaApp());
@@ -9,23 +8,47 @@ class _perguntaAppState extends State<perguntaApp> {
   final List<Map<String, Object>> _perguntas = [
     {
       "texto": "Qual é o nome do filho mais novo de Jacó? ",
-      "respostas": ["Israel", "Benjamin", "Judá", "Rubem"],
+      "respostas": [
+        {"texto": "Israel", "pontuacao": 0},
+        {"texto": "Benjamin", "pontuacao": 1},
+        {"texto": "Judá", "pontuacao": 0},
+        {"texto": "Rubem", "pontuacao": 0},
+      ],
     },
     {
       "texto": "Qual o nome do sucessor do trono de Salomão?",
-      "respostas": ["Roboão", "Jeroboão", "Jeú", "Acabe"],
+      "respostas": [
+        {"texto": "Roboão", "pontuacao": 1},
+        {"texto": "Jeroboão", "pontuacao": 0},
+        {"texto": "Jeú", "pontuacao": 0},
+        {"texto": "Acabe", "pontuacao": 0},
+      ],
     },
     {
       "texto": "Qual o nome da mulher de Isaque?",
-      "respostas": ["Lia", "Sara", "Raquel", "Rebeca"],
+      "respostas": [
+        {"texto": "Lia", "pontuacao": 0},
+        {"texto": "Sara", "pontuacao": 0},
+        {"texto": "Raquel", "pontuacao": 0},
+        {"texto": "Rebeca", "pontuacao": 1},
+      ],
     },
   ];
 
   var _perguntaSelecionada = 0;
+  var _pontuacaoTotal = 0;
 
-  void _responder() {
+  void _responder(int pontuacao) {
     setState(() {
       _perguntaSelecionada++;
+      _pontuacaoTotal += pontuacao;
+    });
+  }
+
+  void reiniciarQuestionario() {
+    setState(() {
+      _perguntaSelecionada = 0;
+      _pontuacaoTotal = 0;
     });
   }
 
@@ -35,12 +58,6 @@ class _perguntaAppState extends State<perguntaApp> {
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> respostas = temPerguntaSelecionada
-        ? ((_perguntas[_perguntaSelecionada]["respostas"]) as List<String>)
-            .map((e) => Resposta(e, _responder))
-            .toList()
-        : [];
-
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(
@@ -48,16 +65,12 @@ class _perguntaAppState extends State<perguntaApp> {
           backgroundColor: Colors.blue,
         ),
         body: temPerguntaSelecionada
-            ? Center(
-                child: Column(
-                  children: [
-                    Questao(
-                        _perguntas[_perguntaSelecionada]["texto"].toString()),
-                    ...respostas,
-                  ],
-                ),
+            ? Questionario(
+                perguntaSelecionada: _perguntaSelecionada,
+                perguntas: _perguntas,
+                quandoResponder: _responder,
               )
-            : const Resultado("Obrigado pelas respostas"),
+            : Resultado(_pontuacaoTotal, reiniciarQuestionario),
       ),
     );
   }
